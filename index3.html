@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英文文法精準填充學習計畫</title>
+    <!-- 載入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 設定 Tailwind CSS 配置，使用 Inter 字體 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#1E3A8A', // 藍色
+                        'secondary': '#FBBF24', // 黃色
+                        'background': '#F9FAFB', // 淺灰背景
+                        'success': '#10B981', // 綠色
+                        'error': '#EF4444', // 紅色
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 確保表格內的文字不會溢出 */
+        .concept-table th, .concept-table td {
+            min-width: 100px;
+        }
+        /* 滾動條樣式，讓表格在小螢幕上可以水平滾動 */
+        .overflow-x-auto::-webkit-scrollbar {
+            height: 8px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        /* 輸入框的基本樣式 */
+        .answer-input {
+            border: 1px solid #D1D5DB;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+            min-width: 150px;
+            transition: border-color 0.2s;
+        }
+        .answer-input:focus {
+            border-color: #3B82F6;
+            outline: none;
+        }
+        /* 讓分析內容換行顯示 */
+        .analysis-text {
+            display: block;
+            font-size: 0.75rem; /* text-xs */
+            font-style: italic;
+            color: #6B7280; /* text-gray-500 */
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body class="font-sans bg-background min-h-screen p-4 sm:p-8">
+
+    <div id="app" class="max-w-7xl mx-auto">
+        <!-- 標題 -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-primary mb-2">英文文法精準填充學習計畫</h1>
+            <p class="text-xl text-gray-600">Grammar Mastery Plan: 三階段養成與實戰</p>
+        </header>
+
+        <!-- 階段導航按鈕 -->
+        <nav class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4 mb-8">
+            <button id="nav-foundation" onclick="setCurrentPhase('foundation')" class="nav-btn bg-primary hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md">
+                階段一：基礎建立 (Foundation)
+            </button>
+            <button id="nav-expansion" onclick="setCurrentPhase('expansion')" class="nav-btn bg-gray-300 hover:bg-primary hover:text-white text-gray-800 font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md">
+                階段二：擴展句型 (Expansion)
+            </button>
+            <button id="nav-mastery" onclick="setCurrentPhase('mastery')" class="nav-btn bg-gray-300 hover:bg-primary hover:text-white text-gray-800 font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md">
+                階段三：精熟句構 (Mastery)
+            </button>
+        </nav>
+
+        <!-- 內容顯示區 -->
+        <main id="content-container" class="bg-white p-6 sm:p-10 rounded-2xl shadow-xl border border-gray-100"></main>
+    </div>
+
+    <script>
+        // 核心文法計畫資料結構 (每個練習組擴充至 20 題，包含完整的文法解析 'exp')
+        const grammarPlan = {
+            'foundation': {
+                title: '階段一：基礎建立 (Foundation)',
+                goal: '掌握基本詞性、單句結構，以及現在、過去、未來三大簡單時態。',
+                concepts: [
+                    { id: 1, core: '八大詞性與作用', components: 'N, V, Adj, Adv, Prep...', example: 'The **quick** fox **jumps** over the lazy **dog**.', thought: '理解每個詞彙在句中的角色與位置，而非僅是單字意思。', syntax: '簡單句的核心 S + V + O/C。' },
+                    { id: 2, core: 'be動詞 (am, is, are)', components: '主詞 + be + N/Adj/Prep. Phrase', example: 'She **is** a doctor. They **are** happy.', thought: 'be動詞的本質是狀態連繫：連結主詞與其身份、性質或位置。', syntax: 'S + be + 補語 (C) 或 地方副詞。' },
+                    { id: 3, core: '簡單現在式', components: 'V / V-s/es', example: 'The sun **rises** in the east. I **drink** coffee every day.', thought: '表達事實、習慣或普遍真理，與當下動作無關。', syntax: 'S + V (注意第三人稱單數動詞變化)。' },
+                    { id: 4, core: '簡單過去式', components: 'V-ed / 不規則 V', example: 'I **ate** dinner an hour ago. She **visited** Paris last month.', thought: '強調動作發生在過去的某個確定時間點，且已結束。', syntax: 'S + V-ed (需記住不規則動詞)。' },
+                    { id: 5, core: '簡單未來式', components: 'will + V / be going to + V', example: 'He **will call** you later. We **are going to move** soon.', thought: '表達預測、意願或計畫，動作發生在說話之後。', syntax: 'S + 助動詞 (will) + V 或 S + be + going to + V。' },
+                    { id: 6, core: '主詞-動詞一致性 (S-V Agreement)', components: '單數 S + 單數 V', example: '**The book** **is** heavy. **Three books** **are** heavy.', thought: '動詞形式必須配合主詞的人稱和單複數。', syntax: '判斷句子的真正主詞，排除介系詞片語干擾。' },
+                    { id: 7, core: '代名詞與格位', components: '主格 (I, she), 受格 (me, her), 所有格 (my, her), 反身代名詞 (myself)', example: 'It was between him and **me**.', thought: '代名詞用來替代或指稱名詞，格位取決於其在句中擔任的角色。', syntax: '主格放 S 位置，受格放 O 位置。' },
+                    { id: 8, core: '介系詞 (in, on, at, for...)', components: 'Prep + N/Pron', example: 'I put the keys **on the table**.', thought: '介系詞片語的功能是修飾名詞 (Adj.) 或動詞 (Adv.)。', syntax: '作為 Adj. 修飾 N，作為 Adv. 修飾 V (時間、地點、方式)。' },
+                    { id: 9, core: '形容詞的詞序與功能', components: 'Adj + N', example: 'a **beautiful** **red** **silk** dress.', thought: '形容詞用來修飾名詞，詞序固定 (Opinion > Size > Age > Color...)。', syntax: 'S + V + Adj (作補語) 或 Adj + N (作修飾語)。' },
+                    { id: 10, core: '副詞的詞序與功能', components: 'Adv (修飾 V/Adj/Adv)', example: 'She sings **beautifully**. It is **too** hot.', thought: '副詞用來修飾動詞、形容詞或另一個副詞，提供時、地、方式、程度等資訊。', syntax: '詞序通常為：S + Adv (方式) + V + O/C 或 Adv 可放句首/句尾。' },
+                ],
+                exercises: [
+                    { name: '練習組 A：基本時態及動詞形式精準填充 (20 題)', description: '根據句中的時間線索，判斷括號內動詞的正確時態（簡單現在/過去/未來）。', examples: [
+                        { q: '1. My brother always (wake) ______ up early to catch the bus.', a: 'wakes', exp: '主詞 My brother 為第三人稱單數；時間副詞 "always" 表示習慣或經常性動作，故動詞使用簡單現在式，並加上 -s。' },
+                        { q: '2. Yesterday, we (go) ______ to the market and bought some fruit.', a: 'went', exp: '時間副詞 "Yesterday" 指明動作發生在過去一個確定的時間點，故動詞 go 需使用過去式 went。' },
+                        { q: '3. I promise I (finish) ______ the report by the deadline tomorrow.', a: 'will finish', exp: '助動詞 "will" 後接動詞原形；"tomorrow" 表示未來的時間，且 "I promise" 表達承諾，使用簡單未來式。' },
+                        { q: '4. She (not like) ______ seafood, so she ordered chicken instead. (Use Simple Present Negative)', a: 'does not like', exp: '簡單現在式的否定句需使用助動詞 do/does。主詞 She 為第三人稱單數，故用 does not，後接動詞原形 like。' },
+                        { q: '5. In 2020, they (live) ______ in London for a year. (Use Simple Past)', a: 'lived', exp: '"In 2020" 指明動作發生在過去一個已結束的時間點，使用簡單過去式 lived。' },
+                        { q: '6. Water (boil) ______ at 100 degrees Celsius. (Universal truth)', a: 'boils', exp: '表達科學事實或普遍真理，主詞 Water 為單數，故使用簡單現在式 boils。' },
+                        { q: '7. What time (the concert, start) ______ next Friday? (Future Schedule)', a: 'does the concert start', exp: '詢問已排定的未來行程，雖然是未來，但常用簡單現在式表示，並使用助動詞 does 疑問句形式。' },
+                        { q: '8. My grandparents (move) ______ to Taipei in 1980.', a: 'moved', exp: '"in 1980" 指明過去的時間點，使用簡單過去式 moved。' },
+                        { q: '9. If you call, he (answer) ______ the phone.', a: 'will answer', exp: '預測未來可能發生的動作，主句使用簡單未來式 will answer。' },
+                        { q: '10. He usually (drink) ______ two cups of coffee after lunch.', a: 'drinks', exp: '"usually" 表示習慣，主詞 He 為單數，使用簡單現在式 drinks。' },
+                        { q: '11. Last week, I (buy) ______ a new pair of shoes at the mall.', a: 'bought', exp: '"Last week" 表示過去時間，buy 的過去式為 bought。' },
+                        { q: '12. I (be) ______ very tired right now. (Use simple present)', a: 'am', exp: '主詞 I 配 be 動詞的現在式是 am，表示當前的狀態。' },
+                        { q: '13. Where (they, spend) ______ their vacation last winter?', a: 'did they spend', exp: '詢問過去發生的動作，使用簡單過去式的疑問句形式 did + S + V 原形。' },
+                        { q: '14. She (not know) ______ how to swim until she was ten. (Simple Past Negative)', a: 'did not know', exp: '"until she was ten" 表示過去的某段時間，過去式的否定需用 did not know。' },
+                        { q: '15. We (visit) ______ the museum next Saturday.', a: 'will visit/are going to visit', exp: '"next Saturday" 表示未來的行動，可使用 will visit 或 be going to visit。' },
+                        { q: '16. The train (leave) ______ at 8:30 AM every day.', a: 'leaves', exp: '"every day" 表示重複習慣或行程，主詞 The train 為單數，使用現在式 leaves。' },
+                        { q: '17. He (eat) ______ all the cookies before anyone else arrived.', a: 'ate', exp: '此處表達過去發生的單一動作，使用簡單過去式 ate。' },
+                        { q: '18. I think it (rain) ______ later this afternoon.', a: 'will rain', exp: '"I think" 表達對未來事件的預測，使用簡單未來式 will rain。' },
+                        { q: '19. The earth (revolve) ______ around the sun. (Universal truth)', a: 'revolves', exp: '表達科學事實，主詞 The earth 為單數，使用簡單現在式 revolves。' },
+                        { q: '20. My father (retire) ______ next year when he turns sixty-five.', a: 'will retire', exp: '"next year" 表示未來的時間，使用簡單未來式 will retire。' }
+                    ]},
+                    { name: '練習組 B：詞性與格位轉換精準填充 (20 題)', description: '根據句子結構的需求，將括號內提示詞轉換為正確的詞性 (N, V, Adj, Adv, Pron) 或代名詞格位。', examples: [
+                        { q: '1. The team celebrated their ______ after the hard work. (succeed)', a: 'success', exp: '"their" 是所有格代名詞，後面必須接名詞。將動詞 succeed 轉為名詞 success (成功)。' },
+                        { q: '2. Please speak ______ so everyone can hear your suggestion. (clear)', a: 'clearly', exp: '此處需要一個副詞來修飾動詞 "speak" (說話的方式)，將形容詞 clear 轉為副詞 clearly (清楚地)。' },
+                        { q: '3. Between you and ______, I think the plan is flawed. (I)', a: 'me', exp: '"between" 是介系詞，後面的代名詞必須使用受格 (Objective Case)，I 的受格是 me。' },
+                        { q: '4. They built a ______ fence around the property. (protect)', a: 'protective', exp: '此處需要一個形容詞來修飾名詞 "fence" (圍欄)。將動詞 protect 轉為形容詞 protective (保護性的)。' },
+                        { q: '5. It is ______ to admit your mistakes and learn from them. (important)', a: 'important', exp: '此處為 It-be-Adj-to V 句型，需要一個形容詞作主詞補語，故使用形容詞 important (重要的)。' },
+                        { q: '6. The sudden ______ of the light scared the cat. (disappear)', a: 'disappearance', exp: '"The sudden" 後面必須接名詞作主詞，將動詞 disappear 轉為名詞 disappearance (消失)。' },
+                        { q: '7. We must treat others with respect and ______. (kind)', a: 'kindness', exp: '與名詞 "respect" 平行，且與介系詞 "with" 連用，故需使用名詞 kindness (仁慈)。' },
+                        { q: '8. He solved the difficult problem ______. (easy)', a: 'easily', exp: '需要一個副詞來修飾動詞 "solved" (解決的方式)，將形容詞 easy 轉為副詞 easily。' },
+                        { q: '9. The painting itself is not perfect, but it is highly ______. (value)', a: 'valuable', exp: '在 be 動詞之後作補語，需使用形容詞 valuable (有價值的)。' },
+                        { q: '10. The teacher assigned a lot of ______ to the students. (homework)', a: 'homework', exp: 'homework 本身就是不可數名詞，不需要加 s。' },
+                        { q: '11. That responsibility belongs to John and ______. (she)', a: 'her', exp: '"to" 是介系詞，後面的代名詞必須使用受格 her。' },
+                        { q: '12. They are planning an international ______ to attract investors. (confer)', a: 'conference', exp: '此處需要一個名詞作動詞 planning 的受詞，將動詞 confer 轉為名詞 conference (會議)。' },
+                        { q: '13. My sister speaks two languages ______. (fluent)', a: 'fluently', exp: '需要一個副詞來修飾動詞 "speaks" (說話的方式)，將形容詞 fluent 轉為副詞 fluently。' },
+                        { q: '14. Despite the rain, the event was a great ______. (succeed)', a: 'success', exp: '在 "a great" 之後需要名詞作補語，將動詞 succeed 轉為名詞 success。' },
+                        { q: '15. The children behaved ______ during the whole trip. (good)', a: 'well', exp: '需要一個副詞來修飾動詞 "behaved" (表現的方式)，副詞形式為 well (而非 goodly)。' },
+                        { q: '16. We should rely on ______ rather than asking for help all the time. (we)', a: 'ourselves', exp: '介系詞 on 後面接名詞或代名詞，此處指「我們自己」，故使用反身代名詞 ourselves。' },
+                        { q: '17. Their decision was highly ______ by the public. (criticize)', a: 'criticized', exp: '此處為被動語態 "was highly ______"，需要過去分詞作主要動詞，將動詞 criticize 轉為 criticized。' },
+                        { q: '18. He showed great ______ when faced with danger. (brave)', a: 'bravery', exp: '形容詞 great 後面接名詞作動詞 showed 的受詞，將形容詞 brave 轉為名詞 bravery (勇敢)。' },
+                        { q: '19. The team worked ______ together to achieve the goal. (cooperative)', a: 'cooperatively', exp: '需要一個副詞來修飾動詞 "worked" (工作的方式)，將形容詞 cooperative 轉為副詞 cooperatively。' },
+                        { q: '20. Please give the money to John or ______. (he)', a: 'him', exp: '"to" 是介系詞，連接詞 "or" 後的代名詞必須使用受格 him。' }
+                    ]},
+                    { name: '練習組 C：主詞動詞一致性 (S-V Agreement) 精準填充 (20 題)', description: '判斷括號內的動詞應使用單數還是複數形式，以符合主詞。', examples: [
+                        { q: '1. The stack of books on the table (be) ______ heavy.', a: 'is', exp: '句子的主詞是單數名詞 "The stack" (一疊)，介系詞片語 "of books" 不影響動詞單複數，故動詞 be 使用單數現在式 is。' },
+                        { q: '2. Neither the manager nor the employees (agree) ______ with the new policy.', a: 'agree', exp: '使用 "Neither A nor B" 連接主詞時，動詞應與最靠近它的主詞 (the employees，複數) 一致，故使用動詞原形 agree。' },
+                        { q: '3. Every student and teacher (need) ______ a valid ID card for entry.', a: 'needs', exp: '當主詞被 "Every" 或 "Each" 修飾時，無論其後接的是單數還是複數名詞，動詞一律使用單數形式 needs。' },
+                        { q: '4. A lot of effort (go) ______ into the preparation of this event.', a: 'goes', exp: '"effort" (努力) 是不可數名詞，視為單數主詞。當主詞為單數時，動詞使用 goes。' },
+                        { q: '5. The news about the missing hikers (be) ______ deeply concerning.', a: 'is', exp: '主詞 "news" (新聞) 儘管結尾有 s，但它在文法上是不可數名詞，視為單數主詞，故動詞 be 使用 is。' },
+                        { q: '6. Economics (be) ______ a difficult subject for many students.', a: 'is', exp: '學科名稱 Economics 儘管結尾有 s，但它是一個單數概念，故動詞 be 使用單數 is。' },
+                        { q: '7. Fifty dollars (be) ______ the price of the concert ticket.', a: 'is', exp: '表示金錢、時間或距離的量詞 (如 Fifty dollars) 若被視為一個單一的總額，則作單數主詞，動詞使用 is。' },
+                        { q: '8. The majority of the students (be) ______ ready for the test.', a: 'are', exp: '"the majority of" 後接可數複數名詞 (students) 時，動詞使用複數 are。' },
+                        { q: '9. Both my parents and my brother (live) ______ overseas.', a: 'live', exp: '連接詞 "Both... and..." 連接複數主詞，動詞永遠使用複數形式 live。' },
+                        { q: '10. Not only the students but also the professor (be) ______ surprised by the result.', a: 'was', exp: '使用 "Not only A but also B" 連接主詞時，動詞應與最靠近它的主詞 (the professor，單數) 一致，故動詞 be 使用單數過去式 was。' },
+                        { q: '11. The committee (have) ______ decided on the new regulations. (視為單一整體)', a: 'has', exp: '集合名詞 "The committee" (委員會) 若被視為一個單一整體或單位，則動詞使用單數形式 has。' },
+                        { q: '12. Either the manager or his assistants (have) ______ the key to the vault.', a: 'have', exp: '使用 "Either A or B" 連接主詞時，動詞應與最靠近它的主詞 (his assistants，複數) 一致，故動詞使用複數 have。' },
+                        { q: '13. One of the windows (be) ______ broken last night.', a: 'was', exp: '句子的真正主詞是 "One" (單數)，介系詞片語 "of the windows" 不影響動詞單複數，故動詞 be 使用單數過去式 was。' },
+                        { q: '14. The police (be) ______ investigating the case now.', a: 'are', exp: '集合名詞 "The police" (警察) 在文法上恆為複數主詞，故動詞 be 使用複數 are。' },
+                        { q: '15. There (be) ______ too many distractions in the office.', a: 'are', exp: '倒裝句 "There is/are..."，動詞的單複數取決於後面的主詞 "too many distractions" (複數)，故動詞 be 使用複數 are。' },
+                        { q: '16. None of the money (be) ______ refundable.', a: 'is', exp: '"money" (錢) 是不可數名詞。在 "None of the N" 中，若 N 為不可數名詞，則動詞使用單數 is。' },
+                        { q: '17. The number of people involved (be) ______ surprisingly small.', a: 'is', exp: '"The number of N" (N 的數量) 是單數概念，動詞永遠使用單數 is。' },
+                        { q: '18. More than half of the cake (be) ______ eaten.', a: 'was', exp: '"cake" (蛋糕) 是不可數名詞，故動詞 be 使用單數過去式 was。' },
+                        { q: '19. The variety of options (make) ______ the choice difficult.', a: 'makes', exp: '句子的主詞是單數名詞 "The variety" (多樣性)，動詞使用單數現在式 makes。' },
+                        { q: '20. My pair of glasses (be) ______ on the desk. (指一副眼鏡)', a: 'is', exp: '當使用 "a pair of" 來指稱一件物品時，主詞是單數的 "pair"，故動詞 be 使用單數 is。' }
+                    ]}
+                ]
+            },
+            'expansion': {
+                title: '階段二：擴展句型與子句連接 (Expansion)',
+                goal: '掌握進行式、完成式、被動語態，並利用從屬子句（名詞、形容詞）擴展句子資訊。',
+                concepts: [
+                    { id: 1, core: '進行式', components: 'be + V-ing', example: 'I **am studying** now. They **were watching** TV yesterday evening.', thought: '強調動作在某個時間點正在持續或進行中。', syntax: 'S + be + V-ing (注意時間標記)。' },
+                    { id: 2, core: '現在完成式', components: 'have/has + P.P.', example: 'I **have worked** here for five years. She **has just left**.', thought: '強調動作從過去持續到現在，或影響延伸到現在的經驗/結果。', syntax: 'S + have/has + P.P. (常與 *since, for, already, yet* 連用)。' },
+                    { id: 3, core: '過去完成式', components: 'had + P.P.', example: 'The train **had left** before I arrived.', thought: '表示「過去的過去」，即在過去某一動作發生之前就已經完成的動作。', syntax: 'S + had + P.P. (常與 *before, after* 連用，用於區分兩動作先後順序)。' },
+                    { id: 4, core: '被動語態', components: 'be + P.P. (+ by O)', example: 'The letter **was written** by him. The bridge **will be built** next year.', thought: '當動作的承受者比動作的發出者更重要時使用。', syntax: 'S (承受者) + be (時態變化) + P.P. (注意時態轉換)。' },
+                    { id: 5, core: '對等連接詞', components: 'FANBOYS (for, and, nor, but, or, yet, so)', example: 'It was raining, **so** we stayed inside.', thought: '用來連接兩個地位相等的句子、單字或片語。', syntax: '獨立子句, + FANBOYS + 獨立子句。' },
+                    { id: 6, core: '形容詞子句 (關係子句)', components: 'who, which, that, whose', example: 'The man **who is wearing a red shirt** is my boss.', thought: '用來修飾前面的名詞 (先行詞)，使其意義更具體。', syntax: 'N (先行詞) + 關係代名詞 + S + V ...' },
+                    { id: 7, core: '名詞子句 (That Clause)', components: 'That + S + V (作為 S, O, C)', example: 'I believe **that honesty is the best policy**.', thought: '在句中擔任名詞的角色 (主詞、受詞或補語)。', syntax: 'S + V + **That S V** (作 O) 或 **That S V** + V (作 S)。' },
+                    { id: 8, core: '條件句 (Type 1, 2)', components: 'If S + V(現), S + will + V; If S + V(過), S + would + V', example: 'If I **study** hard, I **will pass** the exam. If I **were** rich, I **would travel**.', thought: 'Type 1：表達真實或可能的條件。 Type 2：表達與現在事實相反或虛擬的假設。', syntax: 'If-子句 (條件) 和主要子句 (結果) 之間的時態配合。' },
+                    { id: 9, core: '不定詞片語作名詞', components: 'To + V', example: '**To learn** a new language takes time. I like **to travel**.', thought: '不定詞片語可以作主詞或動詞的受詞。', syntax: '**To V** + V (單數) (作 S) 或 S + V + **To V** (作 O)。' },
+                    { id: 10, core: '比較級與最高級', components: 'more/most + Adj/Adv; -er/-est', example: 'This book is **more interesting** than that one. He is the **tallest** student.', thought: '用於兩者之間的比較，或三者及以上的比較。', syntax: 'A + V + 比較級 + than + B；S + V + the + 最高級 + 範圍。' },
+                ],
+                exercises: [
+                    { name: '練習組 A：完成式及被動語態時態精準填充 (20 題)', description: '根據句意和括號內的提示，完成正確的完成式或被動語態。', examples: [
+                        { q: '1. By the time we got to the cinema, the movie (already, start) ______. (Use Past Perfect)', a: 'had already started', exp: '句子中有兩個過去動作 (got, start)，且 "By the time" 表達先後關係。在我們到達之前電影就已經開始了，故較早的動作使用過去完成式 had started。' },
+                        { q: '2. The new stadium (build) ______ at this moment. (Use Present Continuous Passive)', a: 'is being built', exp: '"at this moment" 表示現在正在發生的動作。主詞 stadium 是動作 build 的承受者，故使用現在進行被動語態 is being built。' },
+                        { q: '3. I (never, visit) ______ Japan before, but I plan to go next year. (Use Present Perfect)', a: 'have never visited', exp: '"never... before" 表示到目前為止的經驗，使用現在完成式 have visited。主詞 I 配 have。' },
+                        { q: '4. Millions of copies of the novel (sell) ______ since its release last year. (Use Present Perfect Passive)', a: 'have been sold', exp: '"since its release" 表示從過去持續到現在的狀態。主詞 copies (複數) 是動作 sell 的承受者，故使用現在完成被動語態 have been sold。' },
+                        { q: '5. Before he found his keys, he (lose) ______ his wallet. (Use Past Perfect)', a: 'had lost', exp: '在 "found" (過去式) 之前就發生了 "lose" 的動作，表示過去的過去，故使用過去完成式 had lost。' },
+                        { q: '6. The road (repair) ______ all week and is finally finished. (Use Present Perfect Passive)', a: 'has been repaired', exp: '"all week" 表示動作持續到現在，且主詞 road 是動作 repair 的承受者，故使用現在完成被動語態 has been repaired。' },
+                        { q: '7. We (wait) ______ for the bus for thirty minutes now. (Use Present Perfect Continuous)', a: 'have been waiting', exp: '"for thirty minutes now" 表示動作從過去開始持續到現在且仍在進行，故使用現在完成進行式 have been waiting。' },
+                        { q: '8. The letter (write) ______ and will be sent out tomorrow. (Use Past Passive)', a: 'was written', exp: '此處省略了主詞，但根據 "will be sent out tomorrow" 推斷寫信動作發生在過去，且信件是動作承受者，故使用簡單過去被動語態 was written。' },
+                        { q: '9. If we don\'t hurry, the shop (close) ______ by the time we get there. (Use Future Perfect)', a: 'will have closed', exp: '"by the time we get there" 表示在未來某個時間點前，動作就會完成，故使用未來完成式 will have closed。' },
+                        { q: '10. I (already, eat) ______ lunch when he offered me a sandwich. (Use Past Perfect)', a: 'had already eaten', exp: '在 "offered" (過去式) 之前，"eat" 的動作就已完成，故使用過去完成式 had already eaten。' },
+                        { q: '11. Many people (displace) ______ by the recent flood. (Use Simple Past Passive)', a: 'were displaced', exp: '"recent flood" 表示過去發生，主詞 people (複數) 是動作 displace 的承受者，故使用簡單過去被動語態 were displaced。' },
+                        { q: '12. She (work) ______ on this project since she graduated. (Use Present Perfect Continuous)', a: 'has been working', exp: '"since she graduated" 表示動作從過去某點開始持續到現在，故使用現在完成進行式 has been working。' },
+                        { q: '13. That ancient castle (destroy) ______ in the war of 1812. (Use Simple Past Passive)', a: 'was destroyed', exp: '"in the war of 1812" 指明過去時間，且 castle 是動作 destroy 的承受者，故使用簡單過去被動語態 was destroyed。' },
+                        { q: '14. I believe they (know) ______ each other for ten years next month. (Use Future Perfect)', a: 'will have known', exp: '"next month" 表示到未來某時點，認識的狀態將持續十年，故使用未來完成式 will have known。' },
+                        { q: '15. The problem (discuss) ______ by the council right now. (Use Present Continuous Passive)', a: 'is being discussed', exp: '"right now" 表示現在進行，主詞 problem 是動作 discuss 的承受者，故使用現在進行被動語態 is being discussed。' },
+                        { q: '16. Before the invention of electricity, nights (be) ______ very dark. (Simple Past)', a: 'were', exp: '"Before..." 引導過去的動作，be 動詞的過去式為 was/were。nights 為複數，故用 were。' },
+                        { q: '17. The children (not see) ______ their mother since she left for her trip. (Use Present Perfect)', a: 'have not seen', exp: '"since she left" 表示從過去持續到現在的狀態或經驗，故使用現在完成式的否定 have not seen。' },
+                        { q: '18. This song (hear) ______ on the radio every day this week. (Use Present Perfect Passive)', a: 'has been heard', exp: '"every day this week" 表示動作持續到現在，且 song 是動作 hear 的承受者，故使用現在完成被動語態 has been heard。' },
+                        { q: '19. By the time he reached the airport, his flight (take off) ______. (Use Past Perfect)', a: 'had taken off', exp: '在 "reached" 之前，"take off" 的動作就已完成，故使用過去完成式 had taken off。' },
+                        { q: '20. We (read) ______ this book for two hours, but we are only halfway through. (Use Present Perfect Continuous)', a: 'have been reading', exp: '"for two hours" 表示動作持續到現在，強調過程，故使用現在完成進行式 have been reading。' }
+                    ]},
+                    { name: '練習組 B：名詞子句與形容詞子句連接詞精準填充 (20 題)', description: '選擇或填入適當的關係代名詞 (who/which/that/whose/where/when) 或名詞子句連接詞 (that/what/if/whether)。', examples: [
+                        { q: '1. This is the city ______ I spent my childhood. (關係副詞或代名詞)', a: 'where', exp: '先行詞 "the city" 是地點；後面的子句 "I spent my childhood" 結構完整 (S+V+O)，故需使用關係副詞 where。' },
+                        { q: '2. I wonder ______ he will accept our invitation or not. (名詞子句連接詞)', a: 'whether/if', exp: '動詞 "wonder" 後接名詞子句作受詞。句尾的 "or not" 表示選擇，故使用 whether (或 if) 引導這個名詞子句。' },
+                        { q: '3. The report ______ was published yesterday contained some errors. (關係代名詞)', a: 'that/which', exp: '修飾先行詞 "The report" (事物)；後面的子句缺少主詞，故需使用作主詞的關係代名詞 that 或 which。' },
+                        { q: '4. ______ caused the problem remains a mystery to everyone. (名詞子句連接詞作主詞)', a: 'What', exp: '名詞子句作句子主詞。後面的子句 "caused the problem" 缺少主詞 (且 problem 是受詞)，故需使用 What (在子句中兼作主詞和連接詞)。' },
+                        { q: '5. She only bought the items ______ she really needed. (關係代名詞)', a: 'that/which', exp: '修飾先行詞 "the items" (事物)；後面的子句 "she really needed" 缺少受詞，故需使用作受詞的關係代名詞 that 或 which。' },
+                        { q: '6. The student ______ notebook I borrowed is in my class. (關係代名詞)', a: 'whose', exp: '修飾先行詞 "The student" (人)，表示「他的筆記本」，故使用所有格關係代名詞 whose。' },
+                        { q: '7. Do you know the exact time ______ the store closes tonight? (關係副詞)', a: 'when', exp: '先行詞 "the exact time" 是時間，故使用關係副詞 when。' },
+                        { q: '8. The idea ______ we should start early was accepted by everyone. (名詞子句連接詞)', a: 'that', exp: '名詞子句作 "The idea" 的同位語，用來解釋 idea 的內容，故使用連接詞 that。' },
+                        { q: '9. This is the park ______ my dog loves to run freely. (關係副詞)', a: 'where', exp: '先行詞 "the park" 是地點，後面的子句結構完整，故使用關係副詞 where。' },
+                        { q: '10. I cannot understand ______ you said in the meeting. (名詞子句連接詞)', a: 'what', exp: '動詞 understand 後接名詞子句作受詞，子句中缺少受詞 (你說了什麼)，故使用 what。' },
+                        { q: '11. The writer, ______ is famous for her novels, will visit our school. (關係代名詞，非限定)', a: 'who', exp: '修飾先行詞 "The writer" (人)，非限定用法 (有逗號) 須使用 who 或 which (事物)。' },
+                        { q: '12. Please tell me ______ the conference will be held next month. (名詞子句連接詞)', a: 'where', exp: '動詞 tell 後接名詞子句作受詞，詢問地點，故使用 where。' },
+                        { q: '13. The computer ______ I bought last month is already broken. (關係代名詞)', a: 'that/which', exp: '修飾先行詞 "The computer" (事物)，關係子句中缺少受詞 (買了什麼)，故使用作受詞的 that 或 which (可省略)。' },
+                        { q: '14. Nobody knows the reason ______ she suddenly quit. (關係副詞)', a: 'why', exp: '先行詞 "the reason" 後面接關係副詞 why。' },
+                        { q: '15. ______ is certain is that the deadline will not be extended. (名詞子句連接詞作主詞)', a: 'What', exp: '名詞子句作主詞，且子句中缺少主詞 (什麼是確定的)，故使用 What。' },
+                        { q: '16. I am not sure ______ the train has left yet. (名詞子句連接詞)', a: 'if/whether', exp: '動詞 sure 後接名詞子句，表達「是否」的意思，故使用 if 或 whether。' },
+                        { q: '17. The date ______ we submitted the proposal was a Monday. (關係副詞)', a: 'when', exp: '先行詞 "The date" 是時間，後面的子句結構完整，故使用關係副詞 when。' },
+                        { q: '18. The person ______ helped me with my luggage was very kind. (關係代名詞)', a: 'who/that', exp: '修飾先行詞 "The person" (人)，後面的子句缺少主詞 (誰幫助了我)，故使用作主詞的 who 或 that。' },
+                        { q: '19. They questioned ______ the government would keep its promises. (名詞子句連接詞)', a: 'whether', exp: '動詞 questioned (質疑) 後接名詞子句，詢問「是否」的意思，用 whether (比 if 更正式且常用)。' },
+                        { q: '20. This is the difficult problem ______ we have to solve now. (關係代名詞)', a: 'that/which', exp: '修飾先行詞 "the difficult problem" (事物)，關係子句中缺少受詞 (解決什麼)，故使用作受詞的 that 或 which (可省略)。' }
+                    ]},
+                    { name: '練習組 C：不定詞/動名詞選擇與條件句精準填充 (20 題)', description: '判斷括號內的動詞應使用不定詞 (To V) 還是動名詞 (V-ing)，或完成條件句的時態配合。', examples: [
+                        { q: '1. I am looking forward to (hear) ______ from you soon. (動名詞/不定詞)', a: 'hearing', exp: '片語 "look forward to" 中的 to 是介系詞，介系詞後必須接名詞或動名詞 V-ing。' },
+                        { q: '2. If I (be) ______ you, I would take that job offer immediately. (條件句 Type 2)', a: 'were', exp: '這是與現在事實相反的虛擬語氣 (Type 2)，If 子句的動詞需用過去式。be 動詞在虛擬語氣中通常統一用 were (不論主詞單複數)。' },
+                        { q: '3. We considered (postpone) ______ the meeting until next week. (動名詞/不定詞)', a: 'postponing', exp: '動詞 "consider" 屬於後面只能接動名詞 (V-ing) 作受詞的動詞。' },
+                        { q: '4. They decided (go) ______ hiking this weekend if the weather is good. (動名詞/不定詞)', a: 'to go', exp: '動詞 "decide" 屬於後面只能接不定詞 (To V) 作受詞的動詞。' },
+                        { q: '5. If it (rain) ______, we will cancel the outdoor picnic. (條件句 Type 1)', a: 'rains', exp: '這是表達未來可能性的條件句 (Type 1)。主要子句使用 will cancel (未來式)，則 If 子句需使用簡單現在式 (it 為單數主詞，故用 rains)。' },
+                        { q: '6. She denied (steal) ______ the money from the wallet. (動名詞/不定詞)', a: 'stealing', exp: '動詞 "deny" (否認) 屬於後面只能接動名詞 V-ing 作受詞的動詞。' },
+                        { q: '7. If I (know) ______ his address, I would send him an invitation. (條件句 Type 2)', a: 'knew', exp: '與現在事實相反的虛擬語氣 (Type 2)，If 子句動詞使用過去式 knew。' },
+                        { q: '8. My parents encouraged me (study) ______ abroad after graduation. (動名詞/不定詞)', a: 'to study', exp: '動詞 "encourage" 的常見句型是 encourage O to V，故使用不定詞 to study。' },
+                        { q: '9. The purpose of the meeting is (discuss) ______ the budget plan. (動名詞/不定詞)', a: 'to discuss', exp: 'be 動詞後接不定詞 to discuss，表示主詞 (The purpose) 的目的是什麼。' },
+                        { q: '10. I avoided (make) ______ eye contact with the suspicious man. (動名詞/不定詞)', a: 'making', exp: '動詞 "avoid" (避免) 屬於後面只能接動名詞 V-ing 作受詞的動詞。' },
+                        { q: '11. If they (arrive) ______ later, they will miss the flight. (條件句 Type 1)', a: 'arrive', exp: '表達未來可能的條件 (Type 1)，If 子句使用簡單現在式 arrive。' },
+                        { q: '12. They plan (start) ______ their own business next year. (動名詞/不定詞)', a: 'to start', exp: '動詞 "plan" 屬於後面只能接不定詞 to V 作受詞的動詞。' },
+                        { q: '13. My friend suggested (watch) ______ the new movie together. (動名詞/不定詞)', a: 'watching', exp: '動詞 "suggest" (建議) 屬於後面只能接動名詞 V-ing 作受詞的動詞。' },
+                        { q: '14. It is essential (be) ______ on time for the job interview. (動名詞/不定詞)', a: 'to be', exp: 'It is Adj to V 句型，不定詞 to be 作真正主詞。' },
+                        { q: '15. If she (have) ______ time, she would join us for dinner. (條件句 Type 2)', a: 'had', exp: '與現在事實相反的虛擬語氣 (Type 2)，If 子句動詞使用過去式 had。' },
+                        { q: '16. We finished (clean) ______ the kitchen before the guests arrived. (動名詞/不定詞)', a: 'cleaning', exp: '動詞 "finish" (完成) 屬於後面只能接動名詞 V-ing 作受詞的動詞。' },
+                        { q: '17. The teacher made us (do) ______ the same exercise again. (原形動詞)', a: 'do', exp: '使役動詞 "make" 的主動語態句型為 make O V (原形動詞)，故使用 do。' },
+                        { q: '18. If you (mix) ______ red and blue, you get purple. (條件句 Type 0)', a: 'mix', exp: '表達科學事實或普遍真理的條件句 (Type 0)，If 子句和主要子句都使用簡單現在式 mix。' },
+                        { q: '19. I regret (not take) ______ that opportunity when I was younger. (動名詞/不定詞)', a: 'not taking', exp: '動詞 "regret" 後接動名詞 not taking，表示後悔做過某事 (或沒做某事)。' },
+                        { q: '20. They are unable (come) ______ to the party because of work. (動名詞/不定詞)', a: 'to come', exp: '形容詞 "unable" 後面通常接不定詞 to V，表示「無法去做某事」。' }
+                    ]}
+                ]
+            },
+            'mastery': {
+                title: '階段三：精熟句構與複雜表達 (Mastery)',
+                goal: '掌握分詞構句、虛擬語氣、倒裝句等複雜句型，實現簡潔、流暢的書面與口語表達。',
+                concepts: [
+                    { id: 1, core: '動名詞 (Gerunds)', components: 'V-ing (作 N)', example: '**Swimming** is a great exercise. I enjoy **reading**.', thought: '作為名詞使用，代表動作本身或活動，通常跟在某些特定動詞後或作介系詞受詞。', syntax: 'V-ing + V (單數) (作 S) 或 S + V + V-ing (作 O)。' },
+                    { id: 2, core: '分詞構句 (Participle Phrases)', components: 'V-ing/P.P. + , + S + V', example: '**Having finished** the project, I took a break. **Written** in haste, the essay had many errors.', thought: '用來簡化時間/原因/條件等副詞子句，使語氣更精鍊。', syntax: 'V-ing/P.P. (與主句主詞邏輯一致) + 逗號 + 主要子句。' },
+                    { id: 3, core: '動詞不定詞的完成式/被動式', components: 'to have P.P. / to be P.P.', example: 'He seems **to have forgotten** his keys. The book needs **to be returned**.', thought: 'to have P.P. 表示不定詞動作發生在主句動詞之前。 to be P.P. 表示不定詞動作為被動。', syntax: 'S + V (現在/過去) + to have P.P. / to be P.P.' },
+                    { id: 4, core: '虛擬語氣 (Subjunctive Mood)', components: 'I wish S + V(過)', example: 'If I **were** rich, I would travel. I wish I **had known** the truth.', thought: '表達與事實相反的願望、假設、建議或命令。', syntax: '常用 *If only*, *I wish*, *as if*, *It is essential/suggested that S + V(原形)*。' },
+                    { id: 5, core: '倒裝句 (Inversion)', components: 'Negative Adv + Aux + S + V', example: '**Not only** **did** she **finish** the report, but she also presented it well.', thought: '將否定副詞或地方副詞置於句首，造成部分或完全倒裝，以加強語氣。', syntax: 'Never/Seldom/Only after/Not until... + 助動詞 + S + V。' },
+                    { id: 6, core: '平行結構 (Parallel Structure)', components: 'N, N, and N / V-ing, V-ing, and V-ing', example: 'She likes **reading**, **running**, and **writing**.', thought: '在列表中或連接詞前後，使用相同文法結構，使句子平衡流暢。', syntax: 'A, B, and C 必須文法結構一致。' },
+                    { id: 7, core: '使役動詞與感官動詞', components: 'make/have/let + O + V(原); see/hear/watch + O + V(原)/V-ing', example: 'I **made** him **clean** the room. I **saw** her **running**.', thought: '使役動詞表示使某人做某事；感官動詞表示看/聽見 O 做某事。', syntax: 'S + V + O + V (原形) (被動時 V(原) 轉為 To V)。' },
+                    { id: 8, core: '副詞子句的簡化', components: 'When/While/Because + V-ing/P.P.', example: '**While working** on the proposal, he got a call. (省略主詞/be動詞)', thought: '在主、從句主詞一致時，省略從屬連接詞後的主詞與 be 動詞，保留 V-ing/P.P.。', syntax: '連接詞 + V-ing/P.P. (與階段三的分詞構句重疊，但此處強調連接詞保留)。' },
+                    { id: 9, core: '關係副詞 (where, when, why)', components: 'N + where/when/why + S + V', example: 'This is the time **when** we have to decide. The reason **why** he left is unclear.', thought: '用來連接形容詞子句，修飾地點、時間或原因等先行詞。', syntax: '關係副詞 (不能省略) 替代介系詞 + 關係代名詞。' },
+                    { id: 10, core: '複雜名詞結構', components: 'N + V-ing / N + P.P.', example: 'The students **studying** in the library. The package **sent** yesterday.', thought: '用 V-ing (主動) 或 P.P. (被動) 組成的片語，用來後位修飾名詞。', syntax: 'N + V-ing/P.P. (為簡化後的形容詞子句)。' },
+                ],
+                exercises: [
+                    { name: '練習組 A：動名詞/不定詞/分詞構句精準填充 (20 題)', description: '根據句意和句法，判斷括號內的動詞應填入動名詞 (V-ing)、不定詞 (To V) 還是分詞構句。', examples: [
+                        { q: '1. I regret (inform) ______ you that your application was unsuccessful. (To V 或 V-ing)', a: 'to inform', exp: '動詞 "regret" 後接不定詞 to inform (遺憾地通知)，表示為要做某事而感到後悔/遺憾。若接 V-ing 則表示後悔做過某事。' },
+                        { q: '2. (See) ______ the sign, the driver immediately stopped the car. (分詞構句)', a: 'Seeing', exp: '分詞構句用來簡化副詞子句。此處表示「因為看到標誌」或「當看到標誌時」，主動關係，故使用現在分詞 Seeing。' },
+                        { q: '3. Her only aim in life is (become) ______ a famous novelist. (To V 或 V-ing)', a: 'to become', exp: '在 be 動詞之後作主詞補語時，不定詞 to become 較常用來表達目標或目的。' },
+                        { q: '4. The doctor advised the patient against (smoke) ______. (To V 或 V-ing)', a: 'smoking', exp: '介系詞 "against" 之後必須接名詞或動名詞 V-ing 作受詞。' },
+                        { q: '5. (Finish) ______ all her homework, she was allowed to go out with friends. (分詞構句，強調先後順序)', a: 'Having finished', exp: '分詞構句使用完成式分詞 (Having P.P.)，表示分詞構句的動作 (finish) 發生在主要子句的動作 (was allowed) 之前，強調先後順序。' },
+                        { q: '6. I heard him (sing) ______ in the shower this morning. (感官動詞)', a: 'sing/singing', exp: '感官動詞 "heard" 後接 V (原形) 表示看到/聽到動作的全部過程，接 V-ing 則強調動作正在進行。' },
+                        { q: '7. The documents need (review) ______ by the legal team immediately. (不定詞被動式)', a: 'to be reviewed', exp: '動詞 need 後接 to be P.P. 表示「需要被做某事」，即不定詞的被動形式。' },
+                        { q: '8. (Know) ______ the answer, I didn\'t bother to raise my hand. (分詞構句)', a: 'Knowing', exp: '分詞構句表示原因「因為知道答案」，與主句主詞 I 是主動關係，故使用現在分詞 Knowing。' },
+                        { q: '9. He appears (have, forget) ______ his appointment with the client. (不定詞完成式)', a: 'to have forgotten', exp: '不定詞完成式 to have forgotten 表示不定詞的動作 (忘記) 發生在主要動詞 appears 之前。' },
+                        { q: '10. The children were happy (play) ______ in the park all afternoon. (不定詞作副詞)', a: 'to play', exp: '形容詞 "happy" 後接不定詞 to play，表示「做某事而感到高興」，作副詞修飾形容詞。' },
+                        { q: '11. I dislike (be) ______ told what to do all the time. (動名詞被動式)', a: 'being told', exp: '動詞 "dislike" 後接動名詞 V-ing 作受詞，此處是被動，故使用 being told (被告知)。' },
+                        { q: '12. She suggested (not talk) ______ about the issue until tomorrow. (動名詞否定)', a: 'not talking', exp: '動詞 "suggest" 後接動名詞 V-ing，否定形式為 not + V-ing。' },
+                        { q: '13. (Write) ______ in ancient Greek, the manuscript was hard to decipher. (分詞構句)', a: 'Written', exp: '分詞構句表示被動「因為是用古希臘文寫的」，與主句主詞 manuscript 是被動關係，故使用過去分詞 Written。' },
+                        { q: '14. She makes her children (clean) ______ their rooms every Sunday. (使役動詞)', a: 'clean', exp: '使役動詞 "make" 的主動語態句型為 make O V (原形動詞)，故使用 clean。' },
+                        { q: '15. The suspect is believed (flee) ______ the country weeks ago. (不定詞完成式)', a: 'to have fled', exp: '不定詞完成式 to have fled 表示不定詞的動作 (逃離) 發生在主要動詞 is believed 之前 (weeks ago)。' },
+                        { q: '16. We saw the sun (rise) ______ over the horizon this morning. (感官動詞)', a: 'rise', exp: '感官動詞 "saw" 後接 V (原形) 表示看到動作的全部過程。' },
+                        { q: '17. He risks (lose) ______ all his savings in the stock market. (動名詞/不定詞)', a: 'losing', exp: '動詞 "risk" (冒險) 屬於後面只能接動名詞 V-ing 作受詞的動詞。' },
+                        { q: '18. (Compare) ______ to the old system, the new one is far more efficient. (分詞構句)', a: 'Compared', exp: '分詞構句表示被動「當被比較時」，與主句主詞 new one 是被動關係，故使用過去分詞 Compared。' },
+                        { q: '19. The manager intends (hire) ______ more staff next quarter. (動名詞/不定詞)', a: 'to hire', exp: '動詞 "intend" (打算) 屬於後面接不定詞 to V 作受詞的動詞。' },
+                        { q: '20. I couldn\'t help (laugh) ______ at his silly joke. (慣用語)', a: 'laughing', exp: '慣用語 "couldn\'t help V-ing" 表示「忍不住做某事」，故使用動名詞 laughing。' }
+                    ]},
+                    { name: '練習組 B：虛擬語氣與倒裝句結構精準填充 (20 題)', description: '根據提示詞完成虛擬語氣 (Subjunctive) 或倒裝句的句子結構。', examples: [
+                        { q: '1. If I (have) ______ enough money, I would buy a large house. (虛擬語氣 Type 2)', a: 'had', exp: '這是與現在事實相反的假設 (Type 2)，主要子句為 would + V (buy)，If 子句的動詞需使用過去式 had。' },
+                        { q: '2. I suggest that he (be) ______ present at the meeting tomorrow. (虛擬語氣)', a: 'be', exp: '動詞 "suggest" (建議) 後接 that 子句時，子句動詞需使用原形 (be)，即虛擬語氣的用法。' },
+                        { q: '3. (Seldom) ______ do they have the chance to meet in person. (倒裝句)', a: 'Seldom', exp: '將否定副詞 "Seldom" 置於句首時，需使用部分倒裝 (助動詞 + S + V)，因此填入 Seldom 保持句型完整。' },
+                        { q: '4. If she (know) ______ the truth, she would have told us immediately. (虛擬語氣 Type 3)', a: 'had known', exp: '這是與過去事實相反的假設 (Type 3)，主要子句為 would have P.P. (would have told)，If 子句的動詞需使用過去完成式 had known。' },
+                        { q: '5. (Not until) ______ the main actor appeared did the crowd cheer loudly. (倒裝句)', a: 'Not until', exp: '將否定片語 "Not until + 子句/片語" 置於句首時，後面主要子句必須倒裝 (助動詞 did + S + V 原形)。' },
+                        { q: '6. I wish I (can, speak) ______ French fluently when I travel. (虛擬語氣)', a: 'could speak', exp: 'I wish 後接 S + V(過)，表達與現在事實相反的願望，助動詞 can 需使用過去式 could。' },
+                        { q: '7. It is important that the data (be) ______ accurate and reliable. (虛擬語氣)', a: 'be', exp: '在 It is important/essential/vital that S + V 句型中，that 子句的動詞需使用原形 (be)。' },
+                        { q: '8. (Never) ______ have I seen such a brilliant performance. (倒裝句)', a: 'Never', exp: '將否定副詞 "Never" 置於句首時，句子需使用部分倒裝 (助動詞 have + S + V)。' },
+                        { q: '9. If he (listen) ______ to my advice, he wouldn\'t be in trouble now. (混合虛擬語氣)', a: 'had listened', exp: 'If 子句與過去事實相反 (had listened)，主句與現在事實相反 (wouldn\'t be)，為混合虛擬語氣。' },
+                        { q: '10. Were I (be) ______ the president, I would change the tax laws. (倒裝虛擬語氣)', a: 'to be', exp: '省略 If 的 Type 2 倒裝句型，將 Were 放在句首，後接 S + to V 或 S + C。' },
+                        { q: '11. I wish I (buy) ______ that stock when the price was low last year. (虛擬語氣)', a: 'had bought', exp: '表達對過去事實相反的願望，I wish 後接 S + had P.P. (過去完成式)。' },
+                        { q: '12. (Hardly) ______ had she started talking when the phone rang. (倒裝句)', a: 'Had', exp: '將否定副詞 Hardly 置於句首，句子需使用部分倒裝 (助動詞 had + S + V)。' },
+                        { q: '13. It is requested that all documents (submit) ______ by Friday. (虛擬語氣)', a: 'be submitted', exp: '動詞 "request" (要求) 後接 that 子句時，動詞需使用原形 be，且此處為被動語態 (被提交)。' },
+                        { q: '14. Only after the rain (stop) ______ did we leave the shelter. (倒裝句)', a: 'stopped', exp: '在 Only after + 子句/片語 後面，Only after 子句使用正常語序 (過去式 stopped)，但主要子句倒裝 (did we leave)。' },
+                        { q: '15. If it (not be) ______ for your help, I would have failed. (虛擬語氣 Type 3)', a: 'had not been', exp: '與過去事實相反的假設 (Type 3)，If 子句動詞需使用過去完成式 had not been。' },
+                        { q: '16. I felt as if I (fly) ______ in the sky. (虛擬語氣)', a: 'were flying', exp: 'as if (彷彿) 後接虛擬語氣，表達與現在事實相反，be 動詞用 were，且使用進行式強調狀態。' },
+                        { q: '17. The law requires that every citizen (pay) ______ their taxes. (虛擬語氣)', a: 'pay', exp: '動詞 "require" (要求) 後接 that 子句時，動詞需使用原形 pay。' },
+                        { q: '18. (Little) ______ did he know that his life was about to change. (倒裝句)', a: 'Little', exp: '將否定副詞 "Little" 置於句首，句子需使用部分倒裝 (助動詞 did + S + V)。' },
+                        { q: '19. Should the product (fail) ______, please contact our customer service. (倒裝虛擬語氣)', a: 'fail', exp: '省略 If 的 Type 1 倒裝句型，將 Should 放在句首，後接 S + V (原形)。' },
+                        { q: '20. If I (not miss) ______ the bus, I would be at work now. (混合虛擬語氣)', a: 'had not missed', exp: 'If 子句與過去事實相反 (had not missed)，主句與現在事實相反 (would be)，為混合虛擬語氣。' }
+                    ]},
+                    { name: '練習組 C：複雜句型與關係詞精準填充 (20 題)', description: '填入最合適的關係副詞或代名詞，或選擇正確的平行結構動詞形式。', examples: [
+                        { q: '1. This is the restaurant ______ we had our first date. (關係副詞/代名詞)', a: 'where', exp: '先行詞 "restaurant" 是地點，後面的子句 "we had our first date" 結構完整，故使用關係副詞 where。' },
+                        { q: '2. The reason ______ she quit her job remains unknown. (關係副詞/代名詞)', a: 'why', exp: '先行詞 "reason" 後面通常接關係副詞 why，用來修飾原因。' },
+                        { q: '3. The task requires planning, organizing, and (execute) ______ the strategy. (平行結構)', a: 'executing', exp: '連接詞 "and" 連接的項目必須保持文法結構一致 (平行結構)。前面為 planning 和 organizing (動名詞)，故此處也需使用動名詞 executing。' },
+                        { q: '4. The new policy, ______ will be implemented next month, caused a debate. (關係代名詞，非限定用法)', a: 'which', exp: '在非限定用法 (有逗號) 中，修飾事物的關係代名詞不能使用 that，故使用 which。' },
+                        { q: '5. He is one of the few employees ______ never complain about the workload. (關係代名詞)', a: 'who', exp: '"one of the few employees" 是先行詞，指人，且關係子句中缺少主詞，故使用關係代名詞 who。' },
+                        { q: '6. The book (lie) ______ on the desk belongs to the professor. (簡化形容詞子句)', a: 'lying', exp: '簡化後的形容詞子句，表示主動關係「正在躺/位於」，故使用現在分詞 lying。' },
+                        { q: '7. The documents (send) ______ this morning have not yet been reviewed. (簡化形容詞子句)', a: 'sent', exp: '簡化後的形容詞子句，表示被動關係「被寄出」，故使用過去分詞 sent。' },
+                        { q: '8. I want to know the day ______ you are planning to leave. (關係副詞/代名詞)', a: 'when/that', exp: '先行詞 "day" 是時間。後面的子句結構完整，可使用關係副詞 when 或省略的關係副詞 that。' },
+                        { q: '9. The purpose of this study is not only (inform) ______ but also (entertain) ______ the readers. (平行結構)', a: 'to inform/to entertain', exp: '使用 "not only... but also..." 連接時，兩者必須平行。前面的 to V 結構必須保持一致。' },
+                        { q: '10. The children, (be) ______ bored with the game, asked to go home. (分詞構句)', a: 'being', exp: '分詞構句表示原因「因為感到無聊」，與主句主詞 children 是主動關係，故使用 being (be 動詞的現在分詞)。' },
+                        { q: '11. This is the office ______ he works as a senior analyst. (關係副詞)', a: 'where', exp: '先行詞 "office" 是地點，後面的子句結構完整，故使用關係副詞 where。' },
+                        { q: '12. My goal is (save) ______ enough money to buy a car, and (travel) ______ around Europe. (平行結構)', a: 'to save/to travel', exp: '在 be 動詞之後作補語，不定詞 to save 與 to travel 必須保持平行。' },
+                        { q: '13. The manager (sit) ______ at the first desk is responsible for the project. (簡化形容詞子句)', a: 'sitting', exp: '簡化後的形容詞子句，表示主動關係「正在坐/位於」，故使用現在分詞 sitting。' },
+                        { q: '14. She had a voice ______ beauty captivated everyone. (關係代名詞)', a: 'whose', exp: '修飾先行詞 "a voice" (事物)，表示「它的美貌」，故使用所有格關係代名詞 whose。' },
+                        { q: '15. The speech, ______ was delivered by the CEO, was very inspiring. (關係代名詞，非限定用法)', a: 'which', exp: '非限定用法 (有逗號)，修飾事物用 which。' },
+                        { q: '16. The best way (learn) ______ is (practice) ______ every day. (不定詞作名詞)', a: 'to learn/to practice', exp: 'way 後接不定詞 to learn 作後位修飾，be 動詞後接不定詞 to practice 作主詞補語。' },
+                        { q: '17. He is the only person ______ I know who can solve this puzzle. (關係代名詞)', a: 'that', exp: '先行詞被 "only" 修飾時，關係代名詞通常用 that。' },
+                        { q: '18. The problem (discuss) ______ at the meeting was a lack of resources. (簡化形容詞子句)', a: 'discussed', exp: '簡化後的形容詞子句，表示被動關係「被討論」，故使用過去分詞 discussed。' },
+                        { q: '19. The two students, (help) ______ each other, passed the final exam. (分詞構句)', a: 'helping', exp: '分詞構句表示伴隨狀態「互相幫助」，與主句主詞 students 是主動關係，故使用現在分詞 helping。' },
+                        { q: '20. There is no doubt ______ he will succeed. (名詞子句連接詞)', a: 'that', exp: '名詞 "doubt" 後接 that 子句作同位語，表示「沒有疑問...的這件事」。' }
+                    ]}
+                ]
+            }
+        };
+
+        let currentPhase = 'foundation';
+
+        /**
+         * 切換當前顯示的階段
+         * @param {string} phaseKey - 'foundation', 'expansion', or 'mastery'
+         */
+        function setCurrentPhase(phaseKey) {
+            currentPhase = phaseKey;
+            renderApp();
+        }
+
+        /**
+         * 檢查當前階段所有練習題範例的答案
+         * @param {string} phaseKey - 當前階段的 key
+         * @param {string} groupIndex - 練習組的索引 (0, 1, 2)
+         */
+        function checkAnswers(phaseKey, groupIndex) {
+            const phaseData = grammarPlan[phaseKey];
+            const group = phaseData.exercises[groupIndex];
+            let correctCount = 0;
+
+            // 確保所有 20 題都參與檢核
+            group.examples.forEach((example, exIndex) => {
+                const inputId = `${phaseKey}-ex-${groupIndex}-${exIndex}`;
+                const inputElement = document.getElementById(inputId);
+                const resultElement = document.getElementById(`${inputId}-result`);
+
+                if (inputElement && resultElement) {
+                    // 清理並比較答案 (不區分大小寫，處理空格)
+                    const userAnswer = inputElement.value.trim().toLowerCase().replace(/\s+/g, ' ');
+                    // 為了靈活性，正確答案 (可能包含多個選項，如 that/which) 也進行清理
+                    const possibleAnswers = example.a.split('/').map(a => a.trim().toLowerCase().replace(/\s+/g, ' '));
+                    
+                    let isCorrect = false;
+                    
+                    // 檢查使用者答案是否在所有可能答案中
+                    if (possibleAnswers.includes(userAnswer) && userAnswer !== "") {
+                        isCorrect = true;
+                    }
+                    
+                    // 設置回饋樣式和文字
+                    if (isCorrect) {
+                        inputElement.classList.remove('border-error', 'border-secondary/50');
+                        inputElement.classList.add('border-success');
+                        resultElement.innerHTML = '✅ 正確';
+                        resultElement.classList.remove('text-error', 'text-gray-700');
+                        resultElement.classList.add('text-success');
+                        correctCount++;
+                    } else {
+                        inputElement.classList.remove('border-success', 'border-secondary/50');
+                        inputElement.classList.add('border-error');
+                        // 顯示標準答案和文法分析
+                        resultElement.innerHTML = `
+                            ❌ 錯誤 (正解: <span class="text-primary font-bold">${example.a}</span>)
+                            <span class="analysis-text text-gray-700 font-normal">分析: ${example.exp}</span>
+                        `;
+                        resultElement.classList.remove('text-success');
+                        resultElement.classList.add('text-error');
+                    }
+                }
+            });
+
+            // 顯示總結結果 (使用自定義的 modal/message box)
+            const total = group.examples.length;
+            const message = `您在「${group.name}」中答對了 ${correctCount} 題，總共 ${total} 題。`;
+            showFeedbackModal(`檢核結果：${correctCount}/${total}`, message);
+        }
+
+        /**
+         * 顯示自定義的回饋訊息框
+         * @param {string} title - 訊息框標題
+         * @param {string} message - 訊息框內容
+         */
+        function showFeedbackModal(title, message) {
+            const existingModal = document.getElementById('feedback-modal');
+            if (existingModal) existingModal.remove();
+
+            const modalHtml = `
+                <div id="feedback-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl transform transition-all duration-300 scale-100">
+                        <h4 class="text-xl font-bold text-primary mb-3">${title}</h4>
+                        <p class="text-gray-700 mb-4">${message}</p>
+                        <button onclick="document.getElementById('feedback-modal').remove()" 
+                                class="w-full bg-secondary hover:bg-yellow-600 text-white font-bold py-2 rounded-lg transition duration-150">
+                            確定
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+
+        /**
+         * 渲染應用程式的主要內容
+         */
+        function renderApp() {
+            const phaseData = grammarPlan[currentPhase];
+            const container = document.getElementById('content-container');
+            
+            // 更新導航按鈕的樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const btnId = btn.id.split('-')[1];
+                if (btnId === currentPhase) {
+                    btn.classList.remove('bg-gray-300', 'text-gray-800');
+                    btn.classList.add('bg-primary', 'text-white', 'shadow-lg');
+                } else {
+                    btn.classList.remove('bg-primary', 'text-white', 'shadow-lg');
+                    btn.classList.add('bg-gray-300', 'text-gray-800');
+                }
+            });
+
+            // 生成核心觀念表格 HTML (與前版相同)
+            const conceptsTableHTML = `
+                <div class="overflow-x-auto concept-table">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead>
+                            <tr class="bg-primary/10 text-primary">
+                                <th scope="col" class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">#</th>
+                                <th scope="col" class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">核心觀念</th>
+                                <th scope="col" class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">文法元件 / 例句</th>
+                                <th scope="col" class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">文法思維 (Focus)</th>
+                                <th scope="col" class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">句子結構 (Syntax)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-100">
+                            ${phaseData.concepts.map((c, index) => `
+                                <tr class="${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-yellow-50/50">
+                                    <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${c.id}</td>
+                                    <td class="px-3 py-4 whitespace-normal text-sm text-primary font-semibold">${c.core}</td>
+                                    <td class="px-3 py-4 whitespace-normal text-sm text-gray-700">${c.components} <br><span class="italic text-gray-500 text-xs">例: ${c.example}</span></td>
+                                    <td class="px-3 py-4 whitespace-normal text-sm text-gray-700">${c.thought}</td>
+                                    <td class="px-3 py-4 whitespace-normal text-sm text-gray-700">${c.syntax}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            // 生成練習組 HTML (迭代所有 20 題)
+            const exercisesHTML = phaseData.exercises.map((group, groupIndex) => `
+                <div class="mb-8 p-6 bg-blue-50/50 rounded-xl border border-blue-100 shadow-sm">
+                    <h3 class="text-2xl font-bold text-primary mb-3 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-secondary" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM6 10a1 1 0 112 0 1 1 0 01-2 0zm4 0a1 1 0 112 0 1 1 0 01-2 0zm4 0a1 1 0 112 0 1 1 0 01-2 0z"></path></svg>
+                        ${group.name}
+                    </h3>
+                    <p class="text-gray-600 mb-4 border-l-4 border-secondary pl-3">${group.description}</p>
+                    
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
+                        <p class="font-semibold text-gray-700 mb-4">${group.name.split('：')[0]} (20 題):</p>
+                        <ul class="space-y-6 text-sm text-gray-800">
+                            ${group.examples.map((ex, exIndex) => {
+                                // 將題目中的 ______ 替換為輸入框
+                                const parts = ex.q.split('______');
+                                return `
+                                    <li class="flex flex-col sm:flex-row sm:items-start space-y-1 sm:space-y-0 sm:space-x-2 pl-2 border-l-2 border-gray-200">
+                                        <div class="flex-shrink-0 mt-1 w-full sm:w-1/2 lg:w-2/5">
+                                            <span class="text-gray-500 font-medium">${parts[0].trim()}</span>
+                                            <input type="text" id="${currentPhase}-ex-${groupIndex}-${exIndex}" 
+                                                   class="answer-input bg-secondary/10 border-secondary/50 focus:ring-2 focus:ring-secondary/50 mt-1" 
+                                                   placeholder="請填入答案" autocomplete="off">
+                                            <span class="text-gray-500 font-medium">${parts[1] ? parts[1].trim() : ''}</span>
+                                        </div>
+                                        <div id="${currentPhase}-ex-${groupIndex}-${exIndex}-result" class="text-sm font-semibold sm:pl-4 mt-2 sm:mt-0 min-w-[50px] flex-grow">
+                                            <!-- 結果和分析將顯示在這裡 -->
+                                        </div>
+                                    </li>
+                                `;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <button onclick="checkAnswers('${currentPhase}', ${groupIndex})" 
+                            class="mt-4 w-full sm:w-auto bg-primary text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">
+                        檢核答案並查看分析 (Check & Analyze All 20)
+                    </button>
+                </div>
+            `).join('');
+
+
+            // 組合最終 HTML
+            container.innerHTML = `
+                <h2 class="text-3xl font-bold text-gray-800 mb-4 border-b-2 border-secondary pb-2">${phaseData.title}</h2>
+                <div class="bg-primary/5 p-4 rounded-lg mb-8">
+                    <p class="font-semibold text-primary">學習目標:</p>
+                    <p class="text-gray-700">${phaseData.goal}</p>
+                </div>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253"></path></svg>
+                    核心觀念解析 (10 Concepts)
+                </h3>
+                ${conceptsTableHTML}
+
+                <h3 class="text-2xl font-bold text-gray-800 mt-10 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
+                    精準填充練習 (每組 20 題，含文法分析)
+                </h3>
+                ${exercisesHTML}
+            `;
+        }
+
+        // 初始化應用程式
+        window.onload = () => {
+            setCurrentPhase(currentPhase);
+        };
+    </script>
+
+</body>
+</html>
